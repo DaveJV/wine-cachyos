@@ -1,0 +1,104 @@
+Wine thread-context compatibility research
+==========================================
+
+Purpose
+-------
+Investigate Wine bug 59333 and develop a maintainable, evidence-backed
+correction for incorrect thread-context reporting during system call
+transitions, including the reported garbage-collection consequences.
+The scope is ordinary application compatibility and Wine's documented
+thread-management behavior.
+
+References and starting point
+-----------------------------
+Original report: https://bugs.winehq.org/show_bug.cgi?id=59333
+Earlier proposal: https://gitlab.winehq.org/wine/wine/-/merge_requests/10419
+Repository: https://github.com/DaveJV/wine-cachyos
+Research branch: research/syscall-context-safety
+Historical baseline: a8e6a4f387d86d9f2c228d2312df2994b62e8dc1
+
+The historical baseline is for reproducing and understanding the prior
+implementation. It is not automatically the correct base for an eventual
+upstream submission. Preserve previous contributors' attribution.
+
+Milestone 1: Research and baseline
+--------------------------------
+Read the original report, upstream review history, relevant Wine
+documentation and current source. Check whether the original problem is
+still present and whether upstream already has a suitable correction.
+Record the exact revisions and distinguish historical findings from current
+behavior. Document unavailable sources and unresolved questions.
+
+Milestone 2: Reproduction
+-----------------------
+Use ordinary, standalone application tests to demonstrate the reported
+thread-context inconsistency and its effect on garbage collection.
+Establish expected application-visible behavior using documented Windows
+semantics and reference tests where available. Record the compiler,
+operating system, build options, commands, results and limitations.
+A test that cannot reproduce the original failure is not sufficient evidence
+that a proposed correction resolves it.
+
+Milestone 3: Design
+------------------
+Evaluate prior proposals and alternative designs against the expected
+application-visible behavior. Define correctness requirements for
+consistent context reporting, thread lifecycle operations, error handling,
+compatibility and performance. Select the least complex maintainable design
+that meets those requirements. Document tradeoffs and assumptions before
+making material changes.
+
+Milestone 4: Implementation
+--------------------------
+Keep changes small, reviewable and relevant to the original report.
+Follow Wine's coding and contribution conventions. Preserve attribution
+and existing functionality. Maintain separate commits for logically
+independent changes and their supporting tests. Do not change unrelated
+application protections or broaden the project into security bypass work.
+
+Milestone 5: Validation
+-----------------------
+Run the relevant existing Wine tests and new application-independent
+regression tests. Compare affected and corrected builds under equivalent
+conditions. Check ordinary thread-management behavior, repeated execution,
+error cases, supported platform configurations and performance. Use WSL2
+for development and testing where supported; document differences from
+native Linux and confirm material findings on native Linux before making
+broader compatibility claims. Record actual execution logs. A successful
+build alone is not a passing regression test.
+
+Milestone 6: Independent review
+------------------------------
+Ask independent reviewers to challenge assumptions, test adequacy, design
+complexity, maintainability and compatibility. Each iteration should
+produce new evidence or resolve an actionable finding. Prioritize new
+tests and measurable evidence over repeated agreement between reviewers.
+Record unresolved disagreements and stop when further review yields no
+material improvement or an external dependency blocks progress.
+
+Acceptance criteria
+-------------------
+* The original reported problem is reproducible on an affected revision.
+* The proposed correction passes a regression test that fails before it.
+* Relevant existing tests pass within the documented test scope.
+* Results are independently reviewable and reproducible.
+* Performance and compatibility limitations are documented.
+* No unsupported claims of exhaustive correctness or runtime validation.
+* The final contribution is suitable for maintainer review.
+
+Project governance
+------------------
+Keep a research log containing revision identifiers, decisions, evidence,
+test results, open questions and blockers. Use available coding resources
+responsibly; never invent test results or source references. Respect
+upstream contribution requirements. Do not modify existing pull requests,
+merge into release branches, or submit changes upstream without explicit
+approval. Keep project planning and experimental work isolated from
+release development.
+
+Current status
+--------------
+Historical research branch established. This specification records a plan,
+not a completed implementation. Full Wine build and runtime reproduction
+remain outstanding. First action: verify upstream status and establish
+the reproducible baseline.
