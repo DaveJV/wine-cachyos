@@ -189,3 +189,39 @@ Sources:
 Decision: evaluate the latest existing proposal against the same Windows reference and affected Wine baseline before developing an independent replacement. Prefer a smaller correction only if demonstrated coverage and compatibility justify it. Coordinate with existing contributors rather than claim a superseding fix before testing. Preserve their attribution.
 
 No build or runtime result obtained in this cycle. Desktop unavailable at the time of the check. The current merge status and runtime effectiveness of !11808 remain unverified. No source modification or public announcement is justified by this finding alone.
+
+## Research cycle 4: baseline evidence and execution handoff (2026-12-01)
+
+### Historical comparison from the original report
+
+An archived copy of bug 59333 identifies Proton 8-5 as an apparently working version and GE-Proton 10-15 as exhibiting the memory-retention problem. These are the reporter's observations, not an independently controlled comparison; the builds differ in numerous ways. Use the comparison as historical context, not as a proven first-bad revision or a claim about current Wine.
+
+Source: https://list.winehq.org/hyperkitty/list/wine-bugs%40list.winehq.org/latest?page=195
+
+### Upstream status recheck
+
+The public archive still exposes MR !11808 v3. Direct GitLab access returned Access Denied, and direct Bugzilla access returned a browser challenge. A search of wine-mirror/wine for three proposal-related commit titles returned no matches. These negative searches do not establish whether the proposal has merged under different commit messages or whether another correction exists. Current resolution and review status remain unverified.
+
+Sources:
+- https://list.winehq.org/hyperkitty/list/wine-gitlab%40list.winehq.org/thread/PZSNHC4K3XGY6AH4EPJCMV7CWXXL2YVM/
+- https://gitlab.winehq.org/wine/wine/-/merge_requests/11808
+- https://bugs.winehq.org/show_bug.cgi?id=59333
+
+### First execution cycle: minimum viable evidence
+
+Wine's existing conformance-testing workflow supports building Windows test executables and comparing their results on Windows and Wine. Reuse it, with the build targets appropriate to the pinned revision, rather than creating a separate test framework.
+
+Reference: https://www.codeweavers.com/blog/aeikum/2019/1/17/working-on-wine-part-5-fixing-wine
+
+Order of work:
+1. Record WSL2 kernel, distribution, compiler and build configuration; verify the environment can build and execute a basic Wine conformance test.
+2. Select and review the existing historical thread-context test. Build one reference test executable and run it on native Windows. Preserve its identity and complete test output.
+3. Run the same test on current Wine and the selected historical baseline under equivalent test conditions. Repeat runs sufficiently to distinguish a reproducible failure from a skip or intermittent result.
+4. Only if a Windows-observable mismatch is established, evaluate the newest available upstream proposal on a compatible base, then reassess whether any additional correction is needed.
+5. Extend the existing tests only where concrete missing coverage prevents a parity decision. Do not add new infrastructure merely to exercise the available coding budget.
+
+For each run record revision, executable identity, platform, command, repetitions, failures, skips, and raw log location. A result on WSL2 is not a substitute for native Linux validation when platform-dependent differences matter.
+
+### Status and stop condition
+
+Desktop Commander reported every registered machine offline during this cycle. No Wine build or runtime tests were executed. The research material is sufficient for the initial test cycle; further duplicate searches or theoretical reviews should not take priority over obtaining a runnable environment. No source changes made.
