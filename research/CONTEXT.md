@@ -225,3 +225,27 @@ For each run record revision, executable identity, platform, command, repetition
 ### Status and stop condition
 
 Desktop Commander reported every registered machine offline during this cycle. No Wine build or runtime tests were executed. The research material is sufficient for the initial test cycle; further duplicate searches or theoretical reviews should not take priority over obtaining a runnable environment. No source changes made.
+
+
+## Research cycle 5: downstream mitigation adopted (2026-12-01)
+
+CachyOS has adopted an interim mitigation for Wine bug 59333. The maintainer stated in Discord that a patch from Etaash's Proton 10 tree was selected pending upstream work. The pinned public commits independently confirm the integration.
+
+- Wine-CachyOS: https://github.com/CachyOS/wine-cachyos/commit/79a560add57f30c378569741265b23231d33c0cd
+- Proton-CachyOS submodule update: https://github.com/CachyOS/proton-cachyos/commit/8ad9f9f7f3dd76d823ccc6390760ae5ff1f4523b
+- Cherry-pick origin recorded in commit message: ed6cd4bb36afc0c19a51a73a4c192bb7baf0f868.
+- Parent baseline: 5e6b28f212758b3bdf07308f81b33b09bc20cc0e.
+
+The comparison shows exactly one commit changing signal_x86_64.c, with five additions and four deletions. Its substantive changes match the archived MR !10232 v9 diff: switch to the saved user stack earlier in the ordinary syscall return and defer switching to the internal return frame until paths that require it.
+
+Source: https://list.winehq.org/hyperkitty/list/wine-gitlab%40list.winehq.org/thread/IRY7C24GSSCMUL7FLH522H3YRPRCP2QX/
+
+The superseding MR !10419 v8 description explicitly states that its stricter threadctx test, which additionally checks the instruction pointer, fails with !10232. This is the author's historical finding, not an independently executed result on the new CachyOS build. The narrower patch cannot yet be classified as a complete Windows-parity correction. No real application has been established to exhibit a residual failure on the new build.
+
+Source: https://list.winehq.org/hyperkitty/list/wine-gitlab%40list.winehq.org/thread/UJUPHYTKVHHUQXNYWJ45N4367H5TAOFD/
+
+The archived !11808 v3 remains a relevant candidate and explicitly references bug 59333. Its current merge status and runtime correctness remain unverified.
+
+Revised decision gate: compare the new pinned downstream mitigation, its immediate parent, the existing historical threadctx test on native Windows, and an appropriate build of the latest upstream proposal. Separate stack-pointer failures from instruction-pointer failures. Reuse the existing test suite and establish actual residual failures before modifying code. If existing upstream work provides parity, contribute validation rather than duplicate the implementation.
+
+No code changes or runtime tests were performed. All registered Desktop Commander machines were offline. No additional public message was sent.
