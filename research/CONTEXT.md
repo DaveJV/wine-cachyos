@@ -109,3 +109,71 @@ Use native Linux confirmation for material platform-dependent conclusions.
 - No choice of implementation architecture is final.
 - No upstream submission or changes to an existing PR are authorized by
   this research document.
+
+## Research cycle 2: narrow proposal and reference baseline (2026-12-01)
+
+### New evidence
+
+- The original report describes a garbage collector receiving an application
+  thread's stack pointer outside its expected range. This is the primary
+  observable failure to reproduce; the reported memory retention is a
+  downstream symptom.
+  Source: https://list.winehq.org/hyperkitty/list/wine-bugs%40list.winehq.org/2026/5/?count=100&page=11&view=threads
+- MR !10232 v9 changes when the normal syscall return switches back to
+  the application stack. The relevant source diff is five additions and
+  four deletions in one file, apart from its supporting test and CI changes.
+  It is a useful narrow comparison, not evidence that the original bug
+  is fully resolved.
+  Source: https://list.winehq.org/hyperkitty/list/wine-gitlab%40list.winehq.org/thread/IRY7C24GSSCMUL7FLH522H3YRPRCP2QX/
+- Hoshino's MR !10419 v8 explicitly reports that its newer thread-context
+  test checks the instruction pointer as well as the stack pointer, and
+  that the earlier proposal fails that stricter test. This is the author's
+  reported result, not a new execution by this project. Consequently,
+  minimality must be judged against observed Windows behavior, rather
+  than patch size alone.
+  Source: https://list.winehq.org/hyperkitty/list/wine-gitlab%40list.winehq.org/thread/UJUPHYTKVHHUQXNYWJ45N4367H5TAOFD/
+- Caban's August 28 message confirms that the x86-64 draft was updated.
+  The associated MR !11744 is ARM64 work; its approval is not evidence
+  of x86-64 acceptance or resolution of #59333.
+  Sources:
+  https://list.winehq.org/hyperkitty/list/wine-gitlab%40list.winehq.org/thread/LUJCUPBQDGIQSWTPIWEVZWYKYHD75MYD/?sort=date
+  https://list.winehq.org/hyperkitty/list/wine-gitlab%40list.winehq.org/message/JXM63THAL3FJHEYC3V5ACBZPSAUZA37T/
+  https://list.winehq.org/hyperkitty/list/wine-gitlab%40list.winehq.org/2026/8/?count=200&page=1&view=threads
+
+### Pinned upstream references
+
+| Revision | Role |
+|---|---|
+| 6a4bd25bb98dd0a840bef4a5ee8e8f4e07f3a987 | Wine 11.23 release tag (Nov 27) |
+| 26df2000ed4abeb6cf71479385b8e0ff0b9c255c | Upstream master returned on Dec 1 |
+
+Verified through the GitHub Wine mirror:
+https://github.com/wine-mirror/wine/commit/6a4bd25bb98dd0a840bef4a5ee8e8f4e07f3a987
+https://github.com/wine-mirror/wine/commit/26df2000ed4abeb6cf71479385b8e0ff0b9c255c
+
+The release tag's ntdll test manifest lists exception.c, thread.c and
+threadpool.c, but not threadctx.c. The historical downstream threadctx.c
+at 22e4b35153 contains test_context_sp and is 247 lines. Its blob is
+10bc982000da7da66a9dc1460c78d51e0d2fb862. Reuse and review its assertions
+before considering new test infrastructure. Absence of that filename
+upstream does not rule out equivalent coverage elsewhere.
+
+Sources:
+https://github.com/wine-mirror/wine/blob/wine-11.23/dlls/ntdll/tests/Makefile.in
+https://github.com/CachyOS/wine-cachyos/blob/22e4b3515350aa14ba319b1f1961db239818f72c/dlls/ntdll/tests/threadctx.c
+
+### Decision and next gate
+
+Keep the existing historical research branch unchanged at the source level.
+First determine whether the original application-visible failure persists
+on current upstream and current downstream. Reuse the historical test
+where feasible, compare with native Windows, and retain only assertions
+supported by the Windows reference. Record failure counts, repetitions,
+test skips and environmental limitations. If upstream already passes,
+investigate the existing resolution rather than producing a competing fix.
+Do not build a separate testing framework or introduce a broader redesign
+unless the minimum reproducer demonstrates a concrete need.
+
+Current status: research only. No build or runtime test was executed in
+this cycle. Current x86-64 upstream proposal status and an actual failing
+baseline remain unverified. No source patch is justified yet.
