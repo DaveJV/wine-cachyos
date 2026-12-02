@@ -177,3 +177,15 @@ unless the minimum reproducer demonstrates a concrete need.
 Current status: research only. No build or runtime test was executed in
 this cycle. Current x86-64 upstream proposal status and an actual failing
 baseline remain unverified. No source patch is justified yet.
+
+## Research cycle 3: newer upstream candidate (2026-12-01)
+
+The Wine mailing-list archive publishes revision 3 of Jacek Caban's MR !11808, a nine-patch proposal addressing x86-64 thread-context compatibility. The archived series explicitly references bug 59333. This is a direct candidate for evaluation, not proof of a merged or validated solution.
+
+Sources:
+- https://gitlab.winehq.org/wine/wine/-/merge_requests/11808
+- https://list.winehq.org/hyperkitty/list/wine-gitlab%40list.winehq.org/thread/PZSNHC4K3XGY6AH4EPJCMV7CWXXL2YVM/
+
+Decision: evaluate the latest existing proposal against the same Windows reference and affected Wine baseline before developing an independent replacement. Prefer a smaller correction only if demonstrated coverage and compatibility justify it. Coordinate with existing contributors rather than claim a superseding fix before testing. Preserve their attribution.
+
+No build or runtime result obtained in this cycle. Desktop unavailable at the time of the check. The current merge status and runtime effectiveness of !11808 remain unverified. No source modification or public announcement is justified by this finding alone.
