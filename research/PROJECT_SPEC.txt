@@ -9,6 +9,17 @@ transitions, including the reported garbage-collection consequences.
 The scope is ordinary application compatibility and Wine's documented
 thread-management behavior.
 
+Design constraint: Windows parity, not redesign
+-----------------------------------------------
+Match Windows-observable behavior for the reported problem, without adding
+new features or imposing requirements beyond demonstrated compatibility.
+Reuse existing Wine tests and machinery wherever practical. Prefer the
+smallest justified change. Only broaden scope when reproducible evidence
+shows that a narrower correction cannot achieve parity. Additional compute
+should buy stronger evidence, not additional code or infrastructure.
+Stop when the scoped acceptance criteria are met. See research/CONTEXT.md
+for the dated research baseline and next actions.
+
 References and starting point
 -----------------------------
 Original report: https://bugs.winehq.org/show_bug.cgi?id=59333
@@ -31,8 +42,10 @@ behavior. Document unavailable sources and unresolved questions.
 
 Milestone 2: Reproduction
 -----------------------
-Use ordinary, standalone application tests to demonstrate the reported
-thread-context inconsistency and its effect on garbage collection.
+First use an existing or minimal standalone regression test to demonstrate
+the reported thread-context inconsistency. Treat long-running garbage
+collection validation as supplementary evidence if practical, not a
+mandatory new test framework.
 Establish expected application-visible behavior using documented Windows
 semantics and reference tests where available. Record the compiler,
 operating system, build options, commands, results and limitations.
